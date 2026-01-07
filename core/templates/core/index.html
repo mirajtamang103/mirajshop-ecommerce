@@ -1,0 +1,448 @@
+<!-- {% extends "base.html" %}
+{% load static %}
+{% block content %}
+
+
+<!-- Start of Slider Section -->
+<section id="slider" class="py-3 bg-light">
+    <div class="container">
+        <div id="slider-carousel" class="carousel slide rounded" data-bs-ride="carousel">
+            <!-- Carousel indicators -->
+            <ol class="carousel-indicators">
+                {% for i in offer %}
+                <li data-bs-target="#slider-carousel" data-bs-slide-to="{{forloop.counter0}}"
+                    class="{% if forloop.first %}active{% endif %}"></li>
+                {% endfor %}
+            </ol>
+            <!-- Carousel items -->
+            <div class="carousel-inner">
+                {% for i in offer %}
+                <div class="carousel-item {% if forloop.first %}active{% endif %}">
+                    <div class="row align-items-center p-3">
+                        <!-- Text content -->
+                        <div class="col-md-6 text-center text-md-start">
+                            <h3 class="fw-bold"><span class="text-primary">E</span>-SHOPPER</h3>
+                            <h4>{{i.title}}</h4>
+                            <p>{{i.desc|safe}}</p>
+                            <p class="text-success fw-bold">${{i.price}}</p>
+                            <a href="#" class="btn btn-primary rounded-pill">Get it now</a>
+                        </div>
+                        <!-- Image content -->
+                        <div class="col-md-6">
+                            <img src="{{i.image.url}}" class="img-fluid rounded" alt="{{i.title}}" />
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            <!-- Carousel controls -->
+            <button class="carousel-control-prev" type="button" data-bs-target="#slider-carousel" data-bs-slide="prev">
+                <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                <span class="visually-hidden">Previous</span>
+            </button>
+            <button class="carousel-control-next" type="button" data-bs-target="#slider-carousel" data-bs-slide="next">
+                <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                <span class="visually-hidden">Next</span>
+            </button>
+        </div>
+    </div>
+</section>
+<!-- End of Slider Section -->
+<section>
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-3 col-md-4">
+                <aside class="sidebar shop-sidebar">
+                    <!-- Categories Widget -->
+                    <div class="widget widget-categories mb-4">
+                        <h3 class="widget-title fw-bold text-white position-relative pb-2 mb-3"
+                            style="border-bottom: 2px solid #0d9488;" id="full">Categories</h3>
+                        <div class="accordion" id="categoriesAccordion">
+                            {% for i in category %}
+                            <!-- Category Item -->
+                            <div class="card mb-2" style="background-color: #1f2937; border-radius: 8px; border: none;">
+                                <h4 class="accordion-header">
+                                    <button class="accordion-button py-2 px-3 rounded text-white" type="button"
+                                        data-bs-toggle="collapse" data-bs-target="#{{i.id}}" aria-expanded="false"
+                                        aria-controls="{{i.id}}" style="background-color: #374151;">
+                                        <i class="fas fa-chevron-right me-2" style="color: #0d9488;"></i>
+                                        {{i.title}}
+                                        <span class="ms-auto badge"
+                                            style="background-color: #0d9488; color: #ffffff;">{{i.subcategory_count}}</span>
+                                    </button>
+                                </h4>
+                                <div id="{{i.id}}" class="accordion-collapse collapse"
+                                    data-bs-parent="#categoriesAccordion">
+                                    <div class="accordion-body px-3 py-2" style="background-color: #1f2937;">
+                                        <ul class="list-unstyled">
+                                            {% for i in i.subcategory_set.all %}
+                                            <li class="mb-1">
+                                                <a href="?subcategory={{i.id}}#full"
+                                                    class="d-flex align-items-center py-1 px-2 text-decoration-none text-white hover-bg-teal"
+                                                    style="border-radius: 4px;">
+                                                    <i class="fas fa-angle-right me-2" style="color: #0d9488;"></i>
+                                                    {{i.title}}
+                                                    <span class="ms-auto small"
+                                                        style="color: #9ca3af;">{{i.product_count}}</span>
+                                                </a>
+                                            </li>
+                                            {% endfor %}
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <!-- Price Filter Widget -->
+                    <form method="get" action="{% url 'index' %}#full">
+                        <div class="widget widget-price-filter mb-4"
+                            style="background-color: #1f2937; padding: 15px; border-radius: 8px;">
+                            <h3 class="widget-title fw-bold text-white position-relative pb-2 mb-3"
+                                style="border-bottom: 2px solid #0d9488;">Filter by Price</h3>
+                            <div class="price-slider mb-3">
+                                <div id="priceSlider" class="noUi-target noUi-ltr noUi-horizontal"></div>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <div class="form-floating" style="width: 45%;">
+                                    <input type="number" name="min" class="form-control rounded" id="minPrice"
+                                        placeholder="Min" value="0"
+                                        style="background-color: #374151; color: #ffffff; border-color: #0d9488;">
+                                    <input type="hidden" name="subcategory" value="{{request.GET.subcategory}}">
+                                    <label for="minPrice" style="color: #9ca3af;">Min</label>
+                                </div>
+                                <span class="text-white">to</span>
+                                <div class="form-floating" style="width: 45%;">
+                                    <input type="number" name="max" class="form-control rounded" id="maxPrice"
+                                        placeholder="Max" value="600"
+                                        style="background-color: #374151; color: #ffffff; border-color: #0d9488;">
+                                    <label for="maxPrice" style="color: #9ca3af;">Max</label>
+                                </div>
+                            </div>
+                            <button class="btn w-100 text-white"
+                                style="background: linear-gradient(90deg, #f43f5e, #e11d48); border-radius: 8px;">Filter</button>
+                        </div>
+                    </form>
+
+                    <!-- Brands Widget -->
+                    <div class="widget widget-brands mb-5">
+                        <h3 class="widget-title position-relative pb-2 mb-4">Popular Brands</h3>
+                        <div class="brand-list">
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="checkbox" id="brandAcne" checked>
+                                <label class="form-check-label d-flex justify-content-between w-100" for="brandAcne">
+                                    <span>Acne</span>
+                                    <span class="text-muted">(50)</span>
+                                </label>
+                            </div>
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="checkbox" id="brandGrune" checked>
+                                <label class="form-check-label d-flex justify-content-between w-100" for="brandGrune">
+                                    <span>Grüne Erde</span>
+                                    <span class="text-muted">(56)</span>
+                                </label>
+                            </div>
+                            <!-- Additional brands here -->
+                        </div>
+                    </div>
+
+
+                </aside>
+            </div>
+
+            <div class="col-sm-9 padding-right">
+                <div class="features_items"><!--features_items-->
+                    <h2 class="title text-center">Features Items</h2>
+                    <div class="container-fluid bg-trasparent my-4 p-3" style="position: relative">
+                        <div class="row row-cols-1 row-cols-xs-2 row-cols-sm-2 row-cols-lg-3 g-3">
+                            {% for p in data %}
+                            <div class="col hp">
+                                <div class="card h-100 shadow-sm">
+                                    <a target="_self" href="{% url 'product_detail' p.id %}">
+                                        <img src="{{p.image.url}}" class="card-img-top" alt="product.title" />
+                                    </a>
+
+                                    <div class="label-top shadow-sm">
+                                        <a class="text-white" target="_blank" href="">{{p.name}}</a>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="clearfix mb-3">
+                                            <span class="float-start badge rounded-pill bg-success">$ {{p.price}}</span>
+
+                                            <span class="float-end"><a href="#"
+                                                    class="small text-muted text-uppercase aff-link">reviews</a></span>
+                                        </div>
+                                        <h5 class="card-title">
+                                            <a target="_blank" href="#">{{p.desc|safe}}</a>
+                                        </h5>
+
+                                        <div class="d-grid gap-2 my-4">
+
+                                            <a href="{% url 'cart_add' p.id %}" class="btn btn-warning bold-btn">add to cart</a>
+
+                                        </div>
+                                        <div class="clearfix mb-1">
+
+                                            <span class="float-start"><a href="#"><i
+                                                        class="fas fa-question-circle"></i></a></span>
+
+                                            <span class="float-end">
+                                                <i class="far fa-heart" style="cursor: pointer"></i>
+
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {% endfor %}
+
+
+                        </div>
+                    </div>
+                  <!-- Paginator starts -->
+<nav aria-label="Page navigation example" style="float: right;">
+    <ul class="pagination d-flex">
+
+        {% if data.has_previous %}
+        <li class="page-item">
+            <a class="page-link" href="?page={{ data.previous_page_number }}#full">Previous</a>
+        </li>
+        {% endif %}
+
+        <!-- Current page -->
+        <li class="page-item active">
+            <a class="page-link" href="?page={{ data.number }}#full">{{ data.number }}</a>
+        </li>
+
+        <!-- Next page number (if exists) -->
+        {% if data.has_next %}
+        <li class="page-item">
+            <a class="page-link" href="?page={{ data.next_page_number }}#full">
+                {{ data.next_page_number }}
+            </a>
+        </li>
+        {% endif %}
+
+        <!-- Show "..." before Last if there are further pages beyond next -->
+        {% if data.has_next and data.next_page_number < data.paginator.num_pages %}
+        <li class="page-item disabled">
+            <span class="page-link">...</span>
+        </li>
+        {% endif %}
+
+        {% if data.has_next %}
+        <li class="page-item">
+            <a class="page-link" href="?page={{ data.next_page_number }}#full">Next</a>
+        </li>
+        {% endif %}
+
+    </ul>
+</nav>
+<!-- Paginator ends -->
+
+
+
+
+
+                </div>
+                <!--features_items-->
+
+                <div class="category-tab mb-5">
+                    <h2 class="h3 fw-bold text-center mb-4">Shop by Category</h2>
+                    <ul class="nav nav-pills justify-content-center mb-4" role="tablist">
+                        <li class="nav-item">
+                            <a href="#tshirt" class="nav-link active rounded-pill px-4 py-2 mx-1" data-bs-toggle="tab"
+                                role="tab">T-Shirt</a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#blazers" class="nav-link rounded-pill px-4 py-2 mx-1" data-bs-toggle="tab"
+                                role="tab">Blazers</a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#sunglass" class="nav-link rounded-pill px-4 py-2 mx-1" data-bs-toggle="tab"
+                                role="tab">Sunglass</a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#kids" class="nav-link rounded-pill px-4 py-2 mx-1" data-bs-toggle="tab"
+                                role="tab">Kids</a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#poloshirt" class="nav-link rounded-pill px-4 py-2 mx-1" data-bs-toggle="tab"
+                                role="tab">Polo Shirt</a>
+                        </li>
+                    </ul>
+                    <div class="tab-content">
+                        <div class="tab-pane fade show active" id="tshirt" role="tabpanel">
+                            <div class="row row-cols-1 row-cols-md-3 row-cols-lg-4 g-4">
+                                <div class="col">
+                                    <div class="card h-100 border-0 shadow-sm transition-all hover-shadow">
+                                        <img src="{% static 'images/product-details/jacket.png' %}"
+                                            class="card-img-top rounded-top" alt="T-Shirt" />
+                                        <div class="card-body text-center">
+                                            <h5 class="card-title fw-bold">$56</h5>
+                                            <p class="card-text text-muted">Easy Polo Black Edition</p>
+                                            <a href="#" class="btn btn-outline-primary rounded-pill px-4">
+                                                <i class="bi bi-cart-plus me-2"></i>Add to Cart
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="tab-pane fade" id="blazers" role="tabpanel">
+                            <div class="row row-cols-1 row-cols-md-3 row-cols-lg-4 g-4">
+                                <div class="col">
+                                    <div class="card h-100 border-0 shadow-sm transition-all hover-shadow">
+                                        <img src="{% static 'images/product-details/jacket.png' %}"
+                                            class="card-img-top rounded-top" alt="Blazer" />
+                                        <div class="card-body text-center">
+                                            <h5 class="card-title fw-bold">$56</h5>
+                                            <p class="card-text text-muted">Easy Polo Black Edition</p>
+                                            <a href="#" class="btn btn-outline-primary rounded-pill px-4">
+                                                <i class="bi bi-cart-plus me-2"></i>Add to Cart
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="tab-pane fade" id="sunglass" role="tabpanel">
+                            <div class="row row-cols-1 row-cols-md-3 row-cols-lg-4 g-4">
+                                {% for img in 'gallery3.jpg,gallery4.jpg,gallery1.jpg,gallery2.jpg' %}
+                                <div class="col">
+                                    <div class="card h-100 border-0 shadow-sm transition-all hover-shadow">
+                                        <img src="{% static 'images/home/'|add:img %}" class="card-img-top rounded-top"
+                                            alt="Sunglass" />
+                                        <div class="card-body text-center">
+                                            <h5 class="card-title fw-bold">$56</h5>
+                                            <p class="card-text text-muted">Easy Polo Black Edition</p>
+                                            <a href="#" class="btn btn-outline-primary rounded-pill px-4">
+                                                <i class="bi bi-cart-plus me-2"></i>Add to Cart
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <div class="tab-pane fade" id="kids" role="tabpanel">
+                            <div class="row row-cols-1 row-cols-md-3 row-cols-lg-4 g-4">
+                                <!-- Add dynamic content here if available -->
+                            </div>
+                        </div>
+                        <div class="tab-pane fade" id="poloshirt" role="tabpanel">
+                            <div class="row row-cols-1 row-cols-md-3 row-cols-lg-4 g-4">
+                                <!-- Add dynamic content here if available -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+
+              <!-- Start of Recommended Items Section -->
+<div class="recommended_items py-4" style="background-color: #1f2937;">
+  <h2 class="h3 fw-bold text-white text-center mb-3" style="border-bottom: 2px solid #0d9488; padding-bottom: 10px;">Recommended Items</h2>
+  <!-- Container for responsive grid layout -->
+  <div class="container">
+    <!-- Grid layout for product cards -->
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-3">
+      <!-- Product Card 1 -->
+      <div class="col">
+        <div class="card h-100 border-0" style="background-color: #1f2937; border-radius: 10px;">
+          <div class="position-relative">
+            <img src="/static/images/product-details/jacket.png" class="card-img-top rounded-top" alt="Classic Polo Shirt" />
+            <span class="badge position-absolute top-0 end-0 m-2" style="background-color: #0d9488; color: #ffffff;">New</span>
+          </div>
+          <div class="card-body text-center">
+            <h5 class="card-title fw-bold text-white">$56</h5>
+            <p class="card-text" style="color: #9ca3af;">Classic Polo Shirt</p>
+            <div class="d-flex justify-content-center gap-2">
+              <a href="#" class="btn rounded-pill px-4 hover-scale" style="background-color: #f43f5e; color: #ffffff;">
+                <i class="bi bi-cart-plus me-2"></i>Add to Cart
+              </a>
+              <a href="#" class="btn rounded-pill px-3" style="border: 1px solid #0d9488; color: #0d9488;">
+                <i class="bi bi-eye"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Product Card 2 -->
+      <div class="col">
+        <div class="card h-100 border-0" style="background-color: #1f2937; border-radius: 10px;">
+          <div class="position-relative">
+            <img src="/static/images/product-details/download_10.png" class="card-img-top rounded-top" alt="Casual Denim Jacket" />
+            <span class="badge position-absolute top-0 end-0 m-2" style="background-color: #0d9488; color: #ffffff;">Sale</span>
+          </div>
+          <div class="card-body text-center">
+            <h5 class="card-title fw-bold text-white">$89</h5>
+            <p class="card-text" style="color: #9ca3af;">Casual Denim Jacket</p>
+            <div class="d-flex justify-content-center gap-2">
+              <a href="#" class="btn rounded-pill px-4 hover-scale" style="background-color: #f43f5e; color: #ffffff;">
+                <i class="bi bi-cart-plus me-2"></i>Add to Cart
+              </a>
+              <a href="#" class="btn rounded-pill px-3" style="border: 1px solid #0d9488; color: #0d9488;">
+                <i class="bi bi-eye"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Product Card 3 -->
+      <div class="col">
+        <div class="card h-100 border-0" style="background-color: #1f2937; border-radius: 10px;">
+          <div class="position-relative">
+            <img src="/static/images/product-details/download_8.png" class="card-img-top rounded-top" alt="Sporty Sneakers" />
+            <span class="badge position-absolute top-0 end-0 m-2" style="background-color: #0d9488; color: #ffffff;">New</span>
+          </div>
+          <div class="card-body text-center">
+            <h5 class="card-title fw-bold text-white">$75</h5>
+            <p class="card-text" style="color: #9ca3af;">Sporty Sneakers</p>
+            <div class="d-flex justify-content-center gap-2">
+              <a href="#" class="btn rounded-pill px-4 hover-scale" style="background-color: #f43f5e; color: #ffffff;">
+                <i class="bi bi-cart-plus me-2"></i>Add to Cart
+              </a>
+              <a href="#" class="btn rounded-pill px-3" style="border: 1px solid #0d9488; color: #0d9488;">
+                <i class="bi bi-eye"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Product Card 4 -->
+      <div class="col">
+        <div class="card h-100 border-0" style="background-color: #1f2937; border-radius: 10px;">
+          <div class="position-relative">
+            <img src="/static/images/product-details/download_14.png" class="card-img-top rounded-top" alt="Leather Belt" />
+            <span class="badge position-absolute top-0 end-0 m-2" style="background-color: #0d9488; color: #ffffff;">Sale</span>
+          </div>
+          <div class="card-body text-center">
+            <h5 class="card-title fw-bold text-white">$42</h5>
+            <p class="card-text" style="color: #9ca3af;">Leather Belt</p>
+            <div class="d-flex justify-content-center gap-2">
+              <a href="#" class="btn rounded-pill px-4 hover-scale" style="background-color: #f43f5e; color: #ffffff;">
+                <i class="bi bi-cart-plus me-2"></i>Add to Cart
+              </a>
+              <a href="#" class="btn rounded-pill px-3" style="border: 1px solid #0d9488; color: #0d9488;">
+                <i class="bi bi-eye"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- End of Recommended Items Section -->
+
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- footer start -->
+
+{% endblock content %}
